@@ -40,25 +40,25 @@ export const ArticleParamsForm = ({
 
 	// Обработчики изменений полей формы
 	const handleFontFamilyChange = (option: (typeof fontFamilyOptions)[0]) => {
-		setFormState((prev = { ...prev, fontFamilyOption: option }));
+		setFormState((prev) => ({ ...prev, fontFamilyOption: option }));
 	};
 
 	const handleFontSizeChange = (option: (typeof fontSizeOptions)[0]) => {
-		setFormState((prev = { ...prev, fontSizeOption: option }));
+		setFormState((prev) => ({ ...prev, fontSizeOption: option }));
 	};
 
 	const handleFontColorChange = (option: (typeof fontColors)[0]) => {
-		setFormState((prev = { ...prev, fontColor: option }));
+		setFormState((prev) => ({ ...prev, fontColor: option }));
 	};
 
 	const handleBackgroundColorChange = (
 		option: (typeof backgroundColors)[0]
 	) => {
-		setFormState((prev = { ...prev, backgroundColor: option }));
+		setFormState((prev) => ({ ...prev, backgroundColor: option }));
 	};
 
 	const handleContentWidthChange = (option: (typeof contentWidthArr)[0]) => {
-		setFormState((prev = { ...prev, contentWidth: option }));
+		setFormState((prev) => ({ ...prev, contentWidth: option }));
 	};
 
 	// Обработка события отправки формы
@@ -81,7 +81,7 @@ export const ArticleParamsForm = ({
 					isOpen ? styles.container_open : ''
 				}`}>
 				<form className={styles.form} onSubmit={handleSubmit}>
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '50px' }}>
 						<Select
 							title='шрифт'
 							options={fontFamilyOptions}
@@ -90,7 +90,7 @@ export const ArticleParamsForm = ({
 						/>
 					</div>
 
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '50px' }}>
 						<RadioGroup
 							name='fontSize'
 							title='размер шрифта'
@@ -100,7 +100,7 @@ export const ArticleParamsForm = ({
 						/>
 					</div>
 
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '50px' }}>
 						<Select
 							title='цвет шрифта'
 							options={fontColors}
@@ -109,11 +109,11 @@ export const ArticleParamsForm = ({
 						/>
 					</div>
 
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '50px' }}>
 						<Separator />
 					</div>
 
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '50px' }}>
 						<Select
 							title='цвет фона'
 							options={backgroundColors}
@@ -122,7 +122,7 @@ export const ArticleParamsForm = ({
 						/>
 					</div>
 
-					<div style={{ marginBottom = '50px' }}>
+					<div style={{ marginBottom: '207px' }}>
 						<Select
 							title='ширина контента'
 							options={contentWidthArr}
