@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import clsx from 'clsx';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Separator } from 'src/ui/separator';
+import { Text } from 'src/ui/text';
 
 import {
 	fontFamilyOptions,
@@ -20,45 +22,54 @@ import styles from './ArticleParamsForm.module.scss';
 type ArticleParamsFormProps = {
 	currentSettings?: ArticleStateType;
 	onApply: (settings: ArticleStateType) => void;
-	onReset?: () => void;
 };
 
 export const ArticleParamsForm = ({
 	currentSettings = defaultArticleState,
 	onApply,
-	onReset,
 }: ArticleParamsFormProps) => {
 	// Состояние открытия боковой панели
-	const [isOpen, setIsOpen] = useState(false);
+	const [formIsOpen, setFormIsOpen] = useState(false);
+	const sidebarRef = useRef<HTMLElement>(null);
 
 	//Состояние формы
 	const [formState, setFormState] = useState<ArticleStateType>(currentSettings);
 
 	const toggleSidebar = () => {
-		setIsOpen((prev) => !prev);
+		setFormIsOpen((prev) => !prev);
 	};
 
-	// Обработчики изменений полей формы
-	const handleFontFamilyChange = (option: (typeof fontFamilyOptions)[0]) => {
-		setFormState((prev) => ({ ...prev, fontFamilyOption: option }));
-	};
+	// Закрытие формы по клику вне ее
+	useEffect(() => {
+		if (!formIsOpen) return;
 
-	const handleFontSizeChange = (option: (typeof fontSizeOptions)[0]) => {
-		setFormState((prev) => ({ ...prev, fontSizeOption: option }));
-	};
+		const handleClickOutside = (e: MouseEvent) => {
+			if (
+				sidebarRef.current &&
+				!sidebarRef.current.contains(e.target as Node)
+			) {
+				setFormIsOpen(false);
+			}
+		};
 
-	const handleFontColorChange = (option: (typeof fontColors)[0]) => {
-		setFormState((prev) => ({ ...prev, fontColor: option }));
-	};
+		document.addEventListener('mousedown', handleClickOutside);
 
-	const handleBackgroundColorChange = (
-		option: (typeof backgroundColors)[0]
-	) => {
-		setFormState((prev) => ({ ...prev, backgroundColor: option }));
-	};
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, [formIsOpen]);
 
-	const handleContentWidthChange = (option: (typeof contentWidthArr)[0]) => {
-		setFormState((prev) => ({ ...prev, contentWidth: option }));
+	// Обработчик изменения полей формы
+
+	const handleChange =
+		<K extends keyof ArticleStateType>(key: K) =>
+		(value: ArticleStateType[K]) =>
+			setFormState((prev) => ({ ...prev, [key]: value }));
+
+	// Обработка события сброса формы
+	const handleReset = (e: React.FormEvent) => {
+		e.preventDefault();
+		setFormState(defaultArticleState);
 	};
 
 	// Обработка события отправки формы
@@ -67,77 +78,61 @@ export const ArticleParamsForm = ({
 		onApply(formState);
 	};
 
-	// Обработка события закрытия формы
-	const handleReset = () => {
-		setFormState(defaultArticleState);
-		onReset?.();
-	};
-
 	return (
 		<>
-			<ArrowButton isOpen={isOpen} onClick={toggleSidebar} />
+			<ArrowButton isOpen={formIsOpen} onClick={toggleSidebar} />
 			<aside
-				className={`${styles.container} ${
-					isOpen ? styles.container_open : ''
-				}`}>
-				<form className={styles.form} onSubmit={handleSubmit}>
-					<div style={{ marginBottom: '50px' }}>
-						<Select
-							title='шрифт'
-							options={fontFamilyOptions}
-							selected={formState.fontFamilyOption}
-							onChange={handleFontFamilyChange}
-						/>
-					</div>
+				ref={sidebarRef}
+				className={clsx(styles.container, {
+					[styles.container_open]: formIsOpen,
+				})}>
+				<form
+					className={styles.form}
+					onSubmit={handleSubmit}
+					onReset={handleReset}>
+					<Text as='h2' size={31} weight={800} uppercase>
+						Задайте параметры
+					</Text>
+					<Select
+						title='шрифт'
+						options={fontFamilyOptions}
+						selected={formState.fontFamilyOption}
+						onChange={handleChange('fontFamilyOption')}
+					/>
 
-					<div style={{ marginBottom: '50px' }}>
-						<RadioGroup
-							name='fontSize'
-							title='размер шрифта'
-							options={fontSizeOptions}
-							selected={formState.fontSizeOption}
-							onChange={handleFontSizeChange}
-						/>
-					</div>
+					<RadioGroup
+						name='fontSize'
+						title='размер шрифта'
+						options={fontSizeOptions}
+						selected={formState.fontSizeOption}
+						onChange={handleChange('fontSizeOption')}
+					/>
 
-					<div style={{ marginBottom: '50px' }}>
-						<Select
-							title='цвет шрифта'
-							options={fontColors}
-							selected={formState.fontColor}
-							onChange={handleFontColorChange}
-						/>
-					</div>
+					<Select
+						title='цвет шрифта'
+						options={fontColors}
+						selected={formState.fontColor}
+						onChange={handleChange('fontColor')}
+					/>
 
-					<div style={{ marginBottom: '50px' }}>
-						<Separator />
-					</div>
+					<Separator />
 
-					<div style={{ marginBottom: '50px' }}>
-						<Select
-							title='цвет фона'
-							options={backgroundColors}
-							selected={formState.backgroundColor}
-							onChange={handleBackgroundColorChange}
-						/>
-					</div>
+					<Select
+						title='цвет фона'
+						options={backgroundColors}
+						selected={formState.backgroundColor}
+						onChange={handleChange('backgroundColor')}
+					/>
 
-					<div style={{ marginBottom: '207px' }}>
-						<Select
-							title='ширина контента'
-							options={contentWidthArr}
-							selected={formState.contentWidth}
-							onChange={handleContentWidthChange}
-						/>
-					</div>
+					<Select
+						title='ширина контента'
+						options={contentWidthArr}
+						selected={formState.contentWidth}
+						onChange={handleChange('contentWidth')}
+					/>
 
 					<div className={styles.bottomContainer}>
-						<Button
-							title='Сбросить'
-							htmlType='button'
-							type='clear'
-							onClick={handleReset}
-						/>
+						<Button title='Сбросить' htmlType='reset' type='clear' />
 						<Button title='Применить' htmlType='submit' type='apply' />
 					</div>
 				</form>

@@ -25,11 +25,6 @@ const App = () => {
 		setPageSettings(newSettings);
 	};
 
-	// Сброс настроек
-	const resetSettings = () => {
-		setPageSettings(defaultArticleState);
-	};
-
 	return (
 		<main
 			className={clsx(styles.main)}
@@ -45,7 +40,6 @@ const App = () => {
 			<ArticleParamsForm
 				currentSettings={pageSettings}
 				onApply={applySettings}
-				onReset={resetSettings}
 			/>
 			<Article />
 		</main>
